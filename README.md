@@ -90,6 +90,9 @@ applications (choosing primitives, shaping state, composing fan-out) from the li
 
 ## Development
 
+Use Node 22.19.0 or later in the 22.x line, or Node 23.8.0 or later.
+The Pi SDK needs the built-in Zstandard support unavailable in Node 23.0–23.7.
+
 Pure client logic and tests live in `extensions/typesafe/`. Run `npm run verify`
 for type checking and tests. Keep that module free of
 `@earendil-works/*` imports. The extension is a thin Pi wrapper over it.
