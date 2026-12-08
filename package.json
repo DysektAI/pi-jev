@@ -18,7 +18,7 @@
     "node": ">=22.19.0"
   },
   "scripts": {
-    "test": "node --test extensions/typesafe/tests.ts",
+    "test": "node --experimental-strip-types --test extensions/typesafe/tests.ts",
     "typecheck": "tsc --pretty false",
     "verify": "npm run typecheck && npm test"
   },
