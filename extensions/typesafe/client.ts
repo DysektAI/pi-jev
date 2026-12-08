@@ -23,7 +23,7 @@ const probability = (v: unknown): v is number => typeof v === "number" && Number
 export function readConfig(env: Record<string, string | undefined>, apiKey?: string): Config {
   const baseUrl = (env.TYPESAFE_BASE_URL?.trim() || "https://api.typesafe.ai/v1").replace(/\/+$/, "");
   const url = new URL(baseUrl);
-  if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash) {
+  if (url.protocol !== "https:" || url.username || url.password || /[?#]/.test(baseUrl)) {
     throw new Error("TYPESAFE_BASE_URL must be an HTTPS URL without credentials, query, or fragment.");
   }
   const threshold = Number(env.TYPESAFE_AUTO_THRESHOLD?.trim() || "0.5");
@@ -88,7 +88,7 @@ export function buildRequest(stateText: string, questions: Question[], model: st
   let state: unknown = stateText;
   try {
     const parsed: unknown = JSON.parse(stateText);
-    if (record(parsed) || Array.isArray(parsed) || typeof parsed === "string") state = parsed;
+    if (record(parsed) || Array.isArray(parsed)) state = parsed;
   } catch { /* Plain text is valid state. */ }
   const request = { state, model, questions: mapped };
   if (new TextEncoder().encode(JSON.stringify(request)).byteLength > 256 * 1024) throw new Error("TypeSafe request exceeds the extension's 256 KiB limit.");

@@ -77,12 +77,13 @@ test("safe defaults and validated configuration", () => {
   assert.equal(readConfig({}).auto, false);
   assert.equal(readConfig({ TYPESAFE_AUTO: "on" }).auto, true);
   for (const threshold of ["NaN", "Infinity", "-1", "1.1"]) assert.throws(() => readConfig({ TYPESAFE_AUTO_THRESHOLD: threshold }));
-  for (const url of ["http://example.com", "https://user:pass@example.com", "https://example.com?a=b", "https://example.com#fragment"]) assert.throws(() => readConfig({ TYPESAFE_BASE_URL: url }));
+  for (const url of ["http://example.com", "https://user:pass@example.com", "https://example.com?a=b", "https://example.com#fragment", "https://example.com?", "https://example.com#"]) assert.throws(() => readConfig({ TYPESAFE_BASE_URL: url }));
   assert.equal(readConfig({ TYPESAFE_BASE_URL: "https://example.com/v1/" }).baseUrl, "https://example.com/v1");
+  assert.equal(readConfig({ TYPESAFE_BASE_URL: "https://example.com/%3F%23" }).baseUrl, "https://example.com/%3F%23");
 });
 
 test("state parsing preserves scalar text and accepts objects/arrays", () => {
-  for (const state of ["null", "true", "123", "plain text"]) assert.equal(buildRequest(state, questions, "jev").state, state);
+  for (const state of ["null", "true", "123", "plain text", '"approved"']) assert.equal(buildRequest(state, questions, "jev").state, state);
   assert.deepEqual(buildRequest('{"a":1}', questions, "jev").state, { a: 1 });
   assert.deepEqual(buildRequest("[1]", questions, "jev").state, [1]);
 });

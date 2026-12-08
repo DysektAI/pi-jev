@@ -120,8 +120,7 @@ control it.
 
 ## References
 
-Setup, credentials, endpoints, and request limits live in the `typesafe`
-extension README. If `typesafe_ask` reports a missing credential, state the
+See the [package README](../../README.md#setup) for credentials, endpoints, and request limits. If `typesafe_ask` reports a missing credential, state the
 setup step once and continue without Jev. Consult the live TypeSafe docs
 (https://docs.typesafe.ai) when implementing or changing an API integration,
 or when version-specific behavior matters — not for normal `typesafe_ask` use.
