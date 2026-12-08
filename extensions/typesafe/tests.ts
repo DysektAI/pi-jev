@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import type { BeforeAgentStartEvent, BeforeAgentStartEventResult, ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
-import typesafeExtension from "./index.js";
-import { ask, buildRequest, config as resolveConfig, parseAuthKey, precheck, readConfig, resolveApiKey, validateResponse } from "./client.js";
+import typesafeExtension from "./index.ts";
+import { ask, buildRequest, config as resolveConfig, parseAuthKey, precheck, readConfig, resolveApiKey, validateResponse } from "./client.ts";
 
 const config = readConfig({ TYPESAFE_API_KEY: "test-only-not-a-real-key" });
 const questions = [{ type: "noul" as const, instructions: "Is this useful?" }];

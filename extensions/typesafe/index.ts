@@ -1,6 +1,6 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
-import { ask, buildRequest, config, precheck } from "./client.js";
+import { ask, buildRequest, config, precheck } from "./client.ts";
 
 export default function typesafeExtension(pi: ExtensionAPI) {
   pi.registerCommand("jev", {
