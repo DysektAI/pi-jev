@@ -11,6 +11,7 @@ export interface Question {
 }
 export interface Config {
   apiKey: string;
+  credentialError?: string;
   baseUrl: string;
   model: string;
   auto: boolean;
@@ -38,29 +39,37 @@ export function readConfig(env: Record<string, string | undefined>, apiKey?: str
 }
 
 /** Extracts one provider credential from a parsed Pi auth.json, accepting both the plain-string and typed forms. */
-export function parseAuthKey(auth: unknown, provider: string): string | undefined {
+export function parseAuthKey(auth: unknown, provider: string): string | undefined | null {
+  // null marks an unsupported command without retaining its text.
   if (!record(auth)) return undefined;
   const entry = auth[provider];
   const raw = typeof entry === "string" ? entry : record(entry) ? entry.key : undefined;
   const key = typeof raw === "string" ? raw.trim() : "";
-  return key && !key.startsWith("!") ? key : undefined;
+  return key.startsWith("!") ? null : key || undefined;
 }
 
 /**
  * Machine-private credential resolution: `~/.pi/agent/auth.json` first (persistent,
  * no env var needed), then TYPESAFE_API_KEY. Never throws.
  */
-export async function resolveApiKey(env: Record<string, string | undefined> = process.env): Promise<string | undefined> {
+async function fileKey(env: Record<string, string | undefined>) {
   try {
     const dir = env.PI_CODING_AGENT_DIR?.trim() || join(homedir(), ".pi", "agent");
-    const key = parseAuthKey(JSON.parse(await readFile(join(dir, "auth.json"), "utf8")), "typesafe");
-    if (key) return key;
+    return parseAuthKey(JSON.parse(await readFile(join(dir, "auth.json"), "utf8")), "typesafe");
   } catch { /* No auth.json entry; fall back to the environment. */ }
-  return env.TYPESAFE_API_KEY?.trim() || undefined;
+}
+
+export async function resolveApiKey(env: Record<string, string | undefined> = process.env): Promise<string | undefined> {
+  return (await fileKey(env)) || env.TYPESAFE_API_KEY?.trim() || undefined;
 }
 
 export async function config(env: Record<string, string | undefined> = process.env): Promise<Config> {
-  return readConfig(env, await resolveApiKey(env));
+  const key = await fileKey(env);
+  const settings = readConfig(env, key ?? undefined);
+  if (key === null && !settings.apiKey) {
+    settings.credentialError = "Command-backed TypeSafe credentials (!) are unsupported. Set TYPESAFE_API_KEY or use a literal key in auth.json";
+  }
+  return settings;
 }
 
 export function buildRequest(stateText: string, questions: Question[], model: string) {
@@ -128,7 +137,7 @@ export async function ask(
   config: Config, request: ReturnType<typeof buildRequest>, signal?: AbortSignal,
   timeoutMs = 30_000, fetcher: typeof fetch = fetch,
 ): Promise<Result> {
-  if (!config.apiKey) throw new Error("No TypeSafe credential. Add a `typesafe` entry to ~/.pi/agent/auth.json (or set TYPESAFE_API_KEY), then restart Pi. Jev is a tool, not a subagent.");
+  if (!config.apiKey) throw new Error(config.credentialError ?? "No TypeSafe credential. Add a `typesafe` entry to ~/.pi/agent/auth.json (or set TYPESAFE_API_KEY), then restart Pi. Jev is a tool, not a subagent.");
   const controller = new AbortController();
   const abort = () => controller.abort();
   signal?.addEventListener("abort", abort, { once: true });
