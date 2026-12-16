@@ -40,7 +40,7 @@ reports the setup step once; `/jev` shows the current state.
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
-| `TYPESAFE_API_KEY` | *(none)* | Fallback when `auth.json` has no `typesafe` entry |
+| `TYPESAFE_API_KEY` | *(none)* | Fallback for missing or command-backed (`!`) entries. Jev never executes or sends command text from `auth.json`. |
 | `TYPESAFE_MODEL` | `jev-latest` | Model id or alias |
 | `TYPESAFE_BASE_URL` | `https://api.typesafe.ai/v1` | Must be HTTPS, without credentials, query, or fragment |
 | `TYPESAFE_AUTO` | `off` | `on` consults Jev on eligible prompts before the agent starts |

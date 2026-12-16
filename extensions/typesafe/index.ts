@@ -10,7 +10,7 @@ export default function typesafeExtension(pi: ExtensionAPI) {
       try {
         const settings = await config();
         text = `Jev is TypeSafe's judgment model, accessed through typesafe_ask, not a subagent.\n` +
-          `Credential: ${settings.apiKey ? "configured" : "missing — add a `typesafe` entry to ~/.pi/agent/auth.json (or set TYPESAFE_API_KEY) and restart Pi"}.\n` +
+          `Credential: ${settings.apiKey ? "configured" : settings.credentialError ?? "missing — add a `typesafe` entry to ~/.pi/agent/auth.json (or set TYPESAFE_API_KEY) and restart Pi"}.\n` +
           `Automatic prompt pre-check: ${settings.auto ? "on" : "off"}. Enable with TYPESAFE_AUTO=on; this sends eligible prompts to TypeSafe.\n` +
           `Endpoint: ${settings.baseUrl} (model ${settings.model}).\n` +
           `Skills: /skill:jev-judgments (using Jev), /skill:typesafe-ai (building TypeSafe integrations). Tool enabled: ${pi.getActiveTools().includes("typesafe_ask") ? "yes" : "no"}.`;

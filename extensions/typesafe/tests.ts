@@ -136,6 +136,17 @@ test("credentials come from auth.json first, then the environment", async () => 
   await writeFile(join(dir, "auth.json"), JSON.stringify({ typesafe: { type: "api_key", key: "file-key" } }));
   assert.equal(await resolveApiKey(env), "file-key");
   assert.equal((await resolveConfig(env)).apiKey, "file-key");
+  for (const typesafe of [" !example ", { type: "api_key", key: "!example" }]) {
+    await writeFile(join(dir, "auth.json"), JSON.stringify({ typesafe }));
+    assert.equal((await resolveConfig(env)).apiKey, "env-key");
+    const unsupported = await resolveConfig({ PI_CODING_AGENT_DIR: dir });
+    let sent = false;
+    await assert.rejects(ask(unsupported, request, undefined, 100, async () => {
+      sent = true;
+      return new Response();
+    }), (e: unknown) => e instanceof Error && /unsupported/.test(e.message) && !e.message.includes("example"));
+    assert.equal(sent, false);
+  }
   await writeFile(join(dir, "auth.json"), "not json");
   assert.equal(await resolveApiKey(env), "env-key");
   assert.equal(await resolveApiKey({ PI_CODING_AGENT_DIR: join(dir, "missing") }), undefined);
