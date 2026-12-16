@@ -41,9 +41,9 @@ export function readConfig(env: Record<string, string | undefined>, apiKey?: str
 export function parseAuthKey(auth: unknown, provider: string): string | undefined {
   if (!record(auth)) return undefined;
   const entry = auth[provider];
-  if (typeof entry === "string" && entry.trim()) return entry.trim();
-  if (record(entry) && typeof entry.key === "string" && entry.key.trim()) return entry.key.trim();
-  return undefined;
+  const raw = typeof entry === "string" ? entry : record(entry) ? entry.key : undefined;
+  const key = typeof raw === "string" ? raw.trim() : "";
+  return key && !key.startsWith("!") ? key : undefined;
 }
 
 /**
